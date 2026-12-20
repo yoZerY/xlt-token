@@ -4,7 +4,7 @@ import {
   type ExpressLikeRequest,
   type ExpressLikeResponse,
 } from "../http/express.js";
-import type { DeviceInfo } from "../config/xlt-token-config.js";
+import type { DeviceInfo, DurationInput } from "../config/xlt-token-config.js";
 import type { XltMode } from "../const/index.js";
 import type { XltSession } from "../session/xlt-session.js";
 import type { SessionPage, SessionQueryOptions, StpLogic } from "./stp-logic.js";
@@ -205,5 +205,17 @@ export class StpUtil {
 
   static async getOfflineReason(token: string): Promise<{ reason: string; time: number } | null> {
     return getStpLogic().getOfflineRecords(token);
+  }
+
+  static async revokeJwtKid(kid: string, timeout?: DurationInput, reason?: string): Promise<void> {
+    return getStpLogic().revokeJwtKid(kid, timeout, reason);
+  }
+
+  static async restoreJwtKid(kid: string, reason?: string): Promise<boolean> {
+    return getStpLogic().restoreJwtKid(kid, reason);
+  }
+
+  static async isJwtKidRevoked(kid: string): Promise<boolean> {
+    return getStpLogic().isJwtKidRevoked(kid);
   }
 }

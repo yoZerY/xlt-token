@@ -26,6 +26,15 @@ export interface AuditLogRecord {
   previous_token_fingerprint?: string;
   next_token_fingerprint?: string;
   family_id_fingerprint?: string;
+  kid?: string;
+  algorithm?: string;
+  action?: string;
+  outcome?: string;
+  revoke_source?: string;
+  key_count?: number;
+  added_kids?: string[];
+  removed_kids?: string[];
+  source?: string;
 }
 
 /**
@@ -46,6 +55,12 @@ const DEFAULT_SEVERITY: Record<XltAuditEventType, AuditLogLevel> = {
   "token.kicked_out": "warn",
   "token.replaced": "warn",
   "token.family_revoked": "warn",
+  "key.jwks_refreshed": "info",
+  "key.jwks_refresh_failed": "warn",
+  "key.jwks_key_removed": "info",
+  "key.kid_revoked": "warn",
+  "key.kid_restored": "info",
+  "key.used": "debug",
 };
 
 export interface LoggerEventSinkOptions {
@@ -96,6 +111,15 @@ function buildRecord(event: XltAuditEvent): AuditLogRecord {
   if (event.familyIdFingerprint !== undefined) {
     record.family_id_fingerprint = event.familyIdFingerprint;
   }
+  if (event.kid !== undefined) record.kid = event.kid;
+  if (event.algorithm !== undefined) record.algorithm = event.algorithm;
+  if (event.action !== undefined) record.action = event.action;
+  if (event.outcome !== undefined) record.outcome = event.outcome;
+  if (event.revokeSource !== undefined) record.revoke_source = event.revokeSource;
+  if (event.keyCount !== undefined) record.key_count = event.keyCount;
+  if (event.addedKids !== undefined) record.added_kids = event.addedKids;
+  if (event.removedKids !== undefined) record.removed_kids = event.removedKids;
+  if (event.source !== undefined) record.source = event.source;
 
   return record;
 }

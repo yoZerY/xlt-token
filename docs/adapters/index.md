@@ -15,6 +15,7 @@ description: 了解 xlt-token 的 NestJS、Express 与 Fastify 适配器，按�
 | NestJS | `pnpm add @xlt-token/nestjs` | Module、DI、Guard、Decorator、Fastify 支持 | [NestJS 快速开始](/adapters/nestjs/getting-started) |
 | Express | `pnpm add express @xlt-token/express` | middleware、Router policy、route helper、错误处理 | [Express 完整指南](/adapters/express) |
 | Fastify | `pnpm add fastify @xlt-token/fastify` | Plugin、preHandler Hook、路由策略、显式实例 | [Fastify 完整指南](/adapters/fastify) |
+| Hono | `pnpm add hono @xlt-token/hono` | 边缘运行时中间件、显式实例、Header/Query 鉴权、错误处理 | [Hono 完整指南](/adapters/hono) |
 
 ## NestJS 适合什么项目
 
@@ -53,6 +54,17 @@ Fastify 适配器面向纯 Fastify 应用（不引入 NestJS）。它提供：
 - `xltFastifyErrorHandler()` 错误响应
 
 [Fastify 完整指南](/adapters/fastify) 从实例创建一直覆盖到多实例与 Cookie 前置条件。
+
+## Hono 适合什么项目
+
+Hono 适配器面向边缘计算与现代运行时（Cloudflare Workers、Bun、Deno、Node.js）。它提供：
+
+- `xltHonoMiddleware()` 与细粒度路由守卫中间件
+- 显式 `XltInstance` 绑定，支持同应用多认证域隔离
+- 严格遵循 v2.x Cookie 契约，仅支持 Header / Query（初始化期拒绝 `isReadCookie: true`）
+- `createHonoErrorHandler()` 统一错误映射
+
+[Hono 完整指南](/adapters/hono) 包含完整接入示例与支持矩阵。
 
 ## 其他框架
 

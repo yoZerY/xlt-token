@@ -9,12 +9,16 @@ const packageRules = new Map([
   ["@xlt-token/jwt", new Set(["@xlt-token/core", "@xlt-token/jwt"])],
   ["@xlt-token/store-contract", new Set(["@xlt-token/core", "@xlt-token/store-contract"])],
   ["@xlt-token/store-redis", new Set(["@xlt-token/core", "@xlt-token/store-redis"])],
+  ["@xlt-token/store-postgresql", new Set(["@xlt-token/core", "@xlt-token/store-postgresql"])],
+  ["@xlt-token/store-mongodb", new Set(["@xlt-token/core", "@xlt-token/store-mongodb"])],
+  [
+    "@xlt-token/store-valkey",
+    new Set(["@xlt-token/core", "@xlt-token/store-redis", "@xlt-token/store-valkey"]),
+  ],
   ["@xlt-token/express", new Set(["@xlt-token/core", "@xlt-token/express"])],
   ["@xlt-token/fastify", new Set(["@xlt-token/core", "@xlt-token/fastify"])],
-  [
-    "@xlt-token/observability",
-    new Set(["@xlt-token/core", "@xlt-token/observability"]),
-  ],
+  ["@xlt-token/hono", new Set(["@xlt-token/core", "@xlt-token/hono"])],
+  ["@xlt-token/observability", new Set(["@xlt-token/core", "@xlt-token/observability"])],
   ["@xlt-token/inspector", new Set(["@xlt-token/core", "@xlt-token/inspector"])],
   [
     "@xlt-token/nestjs",

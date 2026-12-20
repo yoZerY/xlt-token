@@ -92,7 +92,52 @@ if (result.code === 'TOKEN_REPLAYED') {
 }
 ```
 
-同一个 token 并发刷新时只允许一个成功，其他请求会触发重放检测并撤销 token family。
+同一个 token 并发刷新时只允许一个成功，其他请求会触发重放检测并级联撤销整个 token family（包含已轮转出的新一代 token）。
+
+## JWKS 动态公钥源（零第三方 JOSE 依赖）
+
+当你的服务需要验证外部身份提供方（IdP）或集中签发服务签发的非对称 JWT（`RS256/384/512`、`ES256/384/512`）时，可使用 `createJwksKeySource()` 动态装载公钥，轮换密钥无需重启应用：
+
+```ts
+import { createJwksKeySource, createJwtStrategyConfig, JwtStrategy } from '@xlt-token/jwt';
+
+const keySource = createJwksKeySource({
+  url: 'https://idp.example.com/.well-known/jwks.json',
+  cacheTtlSeconds: 300,
+  refreshIntervalSeconds: 60,
+  minRefreshIntervalSeconds: 10,
+  removedKeyGraceSeconds: 120,
+  staleIfErrorSeconds: 600,
+  eventSink,
+});
+
+const strategy = new JwtStrategy(
+  createJwtStrategyConfig({
+    keySource,
+    issuer: 'https://idp.example.com',
+    audience: 'api',
+    eventSink,
+    keyUsageAudit: { enabled: false, sampleRate: 0.1 },
+  }),
+);
+```
+
+- 仅允许非对称算法白名单，严格拒绝 `kty="oct"`、`HS*` 或未知算法。
+- 未知 `kid` 触发受控单飞刷新（并发请求只发一次 `fetch`），并受 `minRefreshIntervalSeconds` 防风暴保护。
+- 首次冷启动拉取失败默认 fail-closed；运行期端点故障可在 `staleIfErrorSeconds` 窗口内优雅降级，并可通过 `keySource.getHealth()` 观测健康状态。
+- 应用退出时调用 `keySource.dispose()` 清理后台定时刷新。
+
+## 按 `kid` 紧急撤销与恢复
+
+疑似某把签发密钥泄露时，可立即按 `kid` 批量拒绝该密钥签发的全部 Token，而无需等待过期或重启服务：
+
+```ts
+await stp.revokeJwtKid('2026-07', 3600, 'KEY_COMPROMISED');
+await stp.isJwtKidRevoked('2026-07'); // true
+await stp.restoreJwtKid('2026-07');   // true
+```
+
+撤销记录写入独立键空间 `${tokenName}:jwt-kid-revoked:${kid}`，并发射脱敏审计事件（`key.kid_revoked` / `key.kid_restored`），绝不泄露原始 Token 或密钥材料。
 
 ## NestJS / Express
 

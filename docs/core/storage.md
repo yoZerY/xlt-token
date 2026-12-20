@@ -61,8 +61,27 @@ const xlt = createXltToken({
 });
 ```
 
-生产多实例请使用 `@xlt-token/store-redis`。Redis 实现使用 Lua / NX / SCAN 保证刷新、撤销和并发登录语义。
+生产多实例可按现有技术栈选用官方 Store：
+
+## Store 五维能力矩阵
+
+所有官方 Store 通过 `readonly capabilities?: StoreCapabilities` 声明五维能力，并由 `@xlt-token/store-contract` 的 `defineStoreContract` 统一验证行为契约：
+
+| 官方 Store | 包名 | 原子消费 | TTL 机制 | 扫描方式 | 批量 | 事务 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `MemoryStore` | `@xlt-token/core` | ✅ | `native` | `offset` | ❌ | ❌ |
+| `RedisStore` / `IORedisStore` | `@xlt-token/store-redis` | ✅ | `native` | `cursor` | ✅ | ✅ |
+| `ValkeyStore` / `IOValkeyStore` | `@xlt-token/store-valkey` | ✅ | `native` | `cursor` | ✅ | ✅ |
+| `PostgresStore` | `@xlt-token/store-postgresql` | ✅ | `lazy` | `cursor` | ❌ | ✅ |
+| `MongoDbStore` | `@xlt-token/store-mongodb` | ✅ | `ttl-index` | `cursor` | ❌ | ❌ |
+
+- PostgreSQL 与 MongoDB 驱动均为可选 peer dependency，调用 `ensureSchema()` / `ensureIndexes()` 即可初始化表结构或 TTL 索引。
+- Valkey / KeyDB 复用 `@xlt-token/store-redis` 的 Lua 原子协议兼容层，通过 `createValkeyStore(client)` 自动识别客户端类型。
+
+## 大规模在线用户索引（`onlineIndexEnabled`）
+
+默认情况下，`getOnlineLoginIds()` 与 `getOnlineCount()` 通过 `store.scan` 遍历会话键。在十万级以上在线会话或高频轮询 Inspector 监控台时，可在配置中开启 `onlineIndexEnabled: true`，由核心引擎通过有界 CAS 维护独立在线索引键，避免全量 `SCAN` 拖慢存储节点。
 
 ## 自定义 Store
 
-自定义实现必须保证条件写入是同一存储节点上的原子操作。不要用“先 get 再 set”的方式模拟 `compareAndSet`，否则刷新 token 时可能无法检测重放。
+自定义实现必须保证条件写入是同一存储节点上的原子操作。不要用“先 get 再 set”的方式模拟 `compareAndSet`，否则刷新 token 时可能无法检测重放。建议使用 `@xlt-token/store-contract` 的 `defineStoreContract()` 验证全部 9 个原子方法。

@@ -30,6 +30,7 @@ export interface XltTokenConfig {
   offlineRecordEnabled?: boolean; // 是否记录下线原因，默认 false
   offlineRecordTimeout?: number; // 下线记录保留秒数，默认 3600
   deviceConcurrent?: boolean; // 是否允许同账号多端在线，默认 true
+  onlineIndexEnabled?: boolean; // 是否维护在线用户索引以避免全量 SCAN，默认 false
   lifecycle?: NormalizedTokenLifecycleConfig;
 }
 
@@ -60,6 +61,7 @@ export const DEFAULT_XLT_TOKEN_CONFIG: XltTokenConfig = Object.freeze({
   offlineRecordEnabled: false,
   offlineRecordTimeout: 3600,
   deviceConcurrent: true,
+  onlineIndexEnabled: false,
 });
 
 export const XLT_TOKEN_CONFIG = "XLT_TOKEN_CONFIG";

@@ -72,7 +72,14 @@ function sortKey(dir) {
     "@xlt-token/store-contract",
     "@xlt-token/jwt",
     "@xlt-token/store-redis",
+    "@xlt-token/store-postgresql",
+    "@xlt-token/store-mongodb",
+    "@xlt-token/store-valkey",
     "@xlt-token/express",
+    "@xlt-token/fastify",
+    "@xlt-token/hono",
+    "@xlt-token/observability",
+    "@xlt-token/inspector",
     "@xlt-token/nestjs",
   ];
   const index = order.indexOf(manifest.name);

@@ -23,8 +23,16 @@ export class XltTokenKeys {
     return `${this.tokenName}:login:session-list:${loginId}`;
   }
 
+  onlineIndexKey(): string {
+    return `${this.tokenName}:login:online-index`;
+  }
+
   jwtBlacklistKey(jti: string): string {
     return `${this.tokenName}:jwt-blacklist:${jti}`;
+  }
+
+  jwtKidRevokedKey(kid: string): string {
+    return `${this.tokenName}:jwt-kid-revoked:${kid}`;
   }
 
   /**
@@ -82,5 +90,9 @@ export class XltTokenKeys {
 
   tokenFamilyGenerationKey(familyId: string, generation: number): string {
     return `${this.tokenName}:lifecycle:{${familyId}}:generation:${generation}`;
+  }
+
+  tokenFamilyLookupKey(token: string): string {
+    return `${this.tokenName}:lifecycle:token:${token}`;
   }
 }

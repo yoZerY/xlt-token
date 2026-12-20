@@ -44,8 +44,14 @@ const markdown = {
           paths: {
             '@xlt-token/nestjs': ['packages/nestjs/src/index.ts'],
             '@xlt-token/core': ['packages/core/src/index.ts'],
+            '@xlt-token/jwt': ['packages/jwt/src/index.ts'],
             '@xlt-token/express': ['packages/express/src/index.ts'],
+            '@xlt-token/fastify': ['packages/fastify/src/index.ts'],
+            '@xlt-token/hono': ['packages/hono/src/index.ts'],
             '@xlt-token/store-redis': ['packages/store-redis/src/index.ts'],
+            '@xlt-token/store-postgresql': ['packages/store-postgresql/src/index.ts'],
+            '@xlt-token/store-mongodb': ['packages/store-mongodb/src/index.ts'],
+            '@xlt-token/store-valkey': ['packages/store-valkey/src/index.ts'],
           },
         },
         handbookOptions: {
@@ -277,6 +283,7 @@ export default defineConfig({
           { text: 'NestJS', link: '/adapters/nestjs/getting-started' },
           { text: 'Express', link: '/adapters/express' },
           { text: 'Fastify', link: '/adapters/fastify' },
+          { text: 'Hono', link: '/adapters/hono' },
         ],
       },
       { text: 'AI 指南', link: '/reference/llms' },
@@ -333,6 +340,7 @@ export default defineConfig({
           { text: 'NestJS 守卫与装饰器', link: '/adapters/nestjs/guards-and-decorators' },
           { text: 'Express 完整指南', link: '/adapters/express' },
           { text: 'Fastify 完整指南', link: '/adapters/fastify' },
+          { text: 'Hono 完整指南', link: '/adapters/hono' },
         ],
       },
       {

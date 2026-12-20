@@ -115,4 +115,24 @@ describe("XltSession", () => {
       expect(await store.get(storeKey)).toBeNull();
     });
   });
+
+  describe("CAS 有界重试", () => {
+    it("mutate 在 CAS 持续冲突时按上限抛出明确错误而非死循环", async () => {
+      const conflictingStore = {
+        get: (key: string) => store.get(key),
+        set: (key: string, value: string, ttl: any) => store.set(key, value, ttl),
+        delete: (key: string) => store.delete(key),
+        getAndDelete: (key: string) => store.getAndDelete(key),
+        setIfAbsent: async () => false,
+        compareAndSet: async () => false,
+        compareAndDelete: async () => false,
+        touch: (key: string, ttl: any) => store.touch(key, ttl),
+        scan: (pattern: string, options?: any) => store.scan(pattern, options),
+      };
+      const session = new XltSession("u1", conflictingStore, storeKey, timeout);
+      await expect(session.set("a", 1)).rejects.toThrow(
+        /CAS retry limit \(\d+\) exceeded for XltSession\.mutate\(u1\)/,
+      );
+    });
+  });
 });

@@ -17,7 +17,21 @@ export interface StoreScanResult {
   cursor: string | null;
 }
 
+export type StoreTtlCapability = "native" | "lazy" | "ttl-index";
+
+export type StoreScanCapability = "cursor" | "offset" | "full";
+
+export interface StoreCapabilities {
+  readonly atomicConsume: boolean;
+  readonly ttl: StoreTtlCapability;
+  readonly scan: StoreScanCapability;
+  readonly batch: boolean;
+  readonly transaction: boolean;
+}
+
 export interface XltTokenStore {
+  readonly capabilities?: StoreCapabilities;
+
   get(key: string): Promise<StoreEntry | null>;
 
   set(key: string, value: string, ttl: StoreTtl): Promise<void>;

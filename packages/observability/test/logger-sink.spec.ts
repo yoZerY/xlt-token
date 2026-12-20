@@ -135,6 +135,43 @@ describe("createLoggerEventSink", () => {
     });
   });
 
+  it("maps key management audit fields and severities", () => {
+    const logger = createRecordingLogger();
+    const sink = createLoggerEventSink({ logger });
+
+    sink.emit?.(
+      auditEvent({
+        type: "key.jwks_refreshed",
+        kid: "kid-1",
+        algorithm: "RS256",
+        action: "refresh",
+        outcome: "success",
+        revokeSource: "kid",
+        keyCount: 2,
+        addedKids: ["kid-2"],
+        removedKids: ["kid-0"],
+        source: "https://idp.example.com/.well-known/jwks.json",
+      }),
+    );
+    sink.emit?.(auditEvent({ type: "key.kid_revoked", kid: "kid-1", revokeSource: "kid" }));
+    sink.emit?.(auditEvent({ type: "key.used", kid: "kid-1", action: "verify" }));
+
+    expect(logger.info.mock.calls[0][0]).toMatchObject({
+      event: "key.jwks_refreshed",
+      kid: "kid-1",
+      algorithm: "RS256",
+      action: "refresh",
+      outcome: "success",
+      revoke_source: "kid",
+      key_count: 2,
+      added_kids: ["kid-2"],
+      removed_kids: ["kid-0"],
+      source: "https://idp.example.com/.well-known/jwks.json",
+    });
+    expect(logger.warn).toHaveBeenCalledTimes(1);
+    expect(logger.debug).toHaveBeenCalledTimes(1);
+  });
+
   it("omits undefined optional fields", () => {
     const logger = createRecordingLogger();
     const sink = createLoggerEventSink({ logger });

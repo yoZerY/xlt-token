@@ -1,5 +1,5 @@
 import type { XltTokenStore } from "../store/xlt-token-store.interface.js";
-import { getStoreValue, ttlFromSeconds } from "../store/store-helpers.js";
+import { getStoreValue, runWithCasRetry, ttlFromSeconds } from "../store/store-helpers.js";
 
 export class XltSession {
   private data: Record<string, unknown> | null = null;
@@ -77,22 +77,28 @@ export class XltSession {
   }
 
   private async mutate(change: (data: Record<string, unknown>) => void): Promise<void> {
-    for (;;) {
-      const raw = await getStoreValue(this.store, this.storeKey);
-      const data: Record<string, unknown> = raw ? JSON.parse(raw) : {};
-      change(data);
-      const serialized = JSON.stringify(data);
-      if (raw === null) {
-        if (await this.store.setIfAbsent(this.storeKey, serialized, ttlFromSeconds(this.timeout))) {
+    await runWithCasRetry(
+      async () => {
+        const raw = await getStoreValue(this.store, this.storeKey);
+        const data: Record<string, unknown> = raw ? JSON.parse(raw) : {};
+        change(data);
+        const serialized = JSON.stringify(data);
+        const updated =
+          raw === null
+            ? await this.store.setIfAbsent(this.storeKey, serialized, ttlFromSeconds(this.timeout))
+            : await this.store.compareAndSet(
+                this.storeKey,
+                raw,
+                serialized,
+                ttlFromSeconds(this.timeout),
+              );
+        if (updated) {
           this.data = data;
-          return;
+          return true;
         }
-      } else if (
-        await this.store.compareAndSet(this.storeKey, raw, serialized, ttlFromSeconds(this.timeout))
-      ) {
-        this.data = data;
-        return;
-      }
-    }
+        return false;
+      },
+      { operation: `XltSession.mutate(${this.loginId})` },
+    );
   }
 }

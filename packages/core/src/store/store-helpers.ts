@@ -62,3 +62,35 @@ export async function scanStoreKeys(store: XltTokenStore, pattern: string): Prom
 
   return keys;
 }
+
+export interface CasRetryOptions {
+  maxRetries?: number;
+  baseDelayMs?: number;
+  maxDelayMs?: number;
+  operation?: string;
+}
+
+export const DEFAULT_CAS_MAX_RETRIES = 20;
+export const DEFAULT_CAS_BASE_DELAY_MS = 2;
+export const DEFAULT_CAS_MAX_DELAY_MS = 50;
+
+export async function runWithCasRetry(
+  attemptFn: () => Promise<boolean>,
+  options: CasRetryOptions = {},
+): Promise<void> {
+  const maxRetries = Math.max(1, options.maxRetries ?? DEFAULT_CAS_MAX_RETRIES);
+  const baseDelayMs = Math.max(0, options.baseDelayMs ?? DEFAULT_CAS_BASE_DELAY_MS);
+  const maxDelayMs = Math.max(baseDelayMs, options.maxDelayMs ?? DEFAULT_CAS_MAX_DELAY_MS);
+
+  for (let attempt = 0; attempt < maxRetries; attempt += 1) {
+    if (await attemptFn()) return;
+
+    if (attempt + 1 < maxRetries && baseDelayMs > 0) {
+      const delayMs = Math.min(maxDelayMs, baseDelayMs * 2 ** attempt);
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+
+  const suffix = options.operation ? ` for ${options.operation}` : "";
+  throw new Error(`CAS retry limit (${maxRetries}) exceeded${suffix}`);
+}

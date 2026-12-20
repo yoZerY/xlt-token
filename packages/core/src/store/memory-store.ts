@@ -1,4 +1,5 @@
 import type {
+  StoreCapabilities,
   StoreEntry,
   StoreScanOptions,
   StoreScanResult,
@@ -14,6 +15,14 @@ interface MemoryEntry {
 }
 
 export class MemoryStore implements XltTokenStore {
+  readonly capabilities: StoreCapabilities = Object.freeze({
+    atomicConsume: true,
+    ttl: "native",
+    scan: "offset",
+    batch: false,
+    transaction: false,
+  });
+
   private static readonly MAX_TIMER_DELAY_MS = 2 ** 31 - 1;
   private readonly store = new Map<string, MemoryEntry>();
 

@@ -1,11 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { finiteTtl, keepTtl, persistentTtl, type XltTokenStore } from "@xlt-token/core";
+import {
+  finiteTtl,
+  keepTtl,
+  persistentTtl,
+  type StoreCapabilities,
+  type XltTokenStore,
+} from "@xlt-token/core";
+
+const VALID_TTL_CAPABILITIES = new Set(["native", "lazy", "ttl-index"]);
+const VALID_SCAN_CAPABILITIES = new Set(["cursor", "offset", "full"]);
+
+export function assertValidStoreCapabilities(capabilities: StoreCapabilities): void {
+  expect(typeof capabilities.atomicConsume).toBe("boolean");
+  expect(VALID_TTL_CAPABILITIES.has(capabilities.ttl)).toBe(true);
+  expect(VALID_SCAN_CAPABILITIES.has(capabilities.scan)).toBe(true);
+  expect(typeof capabilities.batch).toBe("boolean");
+  expect(typeof capabilities.transaction).toBe("boolean");
+}
 
 export function defineStoreContract(
   name: string,
   createStore: () => Promise<XltTokenStore> | XltTokenStore,
 ): void {
   describe(name, () => {
+    it("declares valid StoreCapabilities when provided", async () => {
+      const store = await createStore();
+      if (store.capabilities === undefined) return;
+      assertValidStoreCapabilities(store.capabilities);
+    });
     it("keeps one winner for concurrent setIfAbsent", async () => {
       const store = await createStore();
 

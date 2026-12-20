@@ -65,11 +65,19 @@ pnpm add @xlt-token/jwt jsonwebtoken       # JwtStrategy
 
 | 包 | 职责 | 典型 import |
 | --- | --- | --- |
-| `@xlt-token/core` | 鉴权引擎、HttpContext、Store / Strategy 契约、审计事件 | `createXltToken`, `StpLogic`, `MemoryStore` |
+| `@xlt-token/core` | 鉴权引擎、HttpContext、Store / Strategy 契约、审计事件 | `createXltToken`, `createXltInstance`, `StpLogic`, `MemoryStore` |
 | `@xlt-token/store-redis` | 框架无关的 node-redis / ioredis Store | `RedisStore`, `IORedisStore` |
+| `@xlt-token/store-postgresql` | 框架无关的 PostgreSQL Store（支持原子写入与 TTL） | `PostgresStore`, `createPostgresStore` |
+| `@xlt-token/store-mongodb` | 框架无关的 MongoDB Store（支持 TTL 索引与原子更新） | `MongoDbStore`, `createMongoDbStore` |
+| `@xlt-token/store-valkey` | 框架无关的 Valkey Store（兼容 Redis 协议与 iovalkey） | `ValkeyStore`, `IOValkeyStore`, `createValkeyStore` |
+| `@xlt-token/store-contract` | 共享 `XltTokenStore` 行为契约测试套件 | `defineStoreContract` |
 | `@xlt-token/jwt` | kid 密钥轮换 JWT 策略 | `JwtStrategy`, `createJwtStrategyConfig` |
-| `@xlt-token/nestjs` | Module、Guard、Decorator | `XltTokenModule`, `XltTokenGuard`, `@LoginId()` |
+| `@xlt-token/nestjs` | NestJS Module、Guard、Decorator | `XltTokenModule`, `XltTokenGuard`, `@LoginId()` |
 | `@xlt-token/express` | Express 中间件、路由策略、错误处理 | `xltMiddleware`, `xltErrorHandler` |
+| `@xlt-token/fastify` | Fastify 插件适配（显式 `XltInstance`、`preHandler`、`config.xlt`） | `xltFastifyPlugin`, `xltFastifyErrorHandler` |
+| `@xlt-token/hono` | Hono 边缘运行时适配（显式 `XltInstance`、Header/Query 鉴权） | `xltHonoMiddleware`, `createHonoContext`, `createHonoErrorHandler` |
+| `@xlt-token/observability` | 审计事件导出器（结构化日志、多 Sink 组合、OpenTelemetry 桥接） | `createLoggerEventSink`, `composeEventSinks`, `createOpenTelemetryEventSink` |
+| `@xlt-token/inspector` | 内置监控台（环形事件缓冲、鉴权数据桥、单文件 Web UI） | `createInspectorBridge`, `createEventBufferSink`, `mountInspectorOnFastify` |
 | `xlt-token` | 兼容包，等价于 `@xlt-token/nestjs` | `XltTokenModule`, `StpUtil` |
 
 - NestJS 集成 → `@xlt-token/nestjs`（或 `xlt-token`）

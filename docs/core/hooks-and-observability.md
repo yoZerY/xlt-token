@@ -88,7 +88,13 @@ interface XltAuditEvent {
     | "token.logged_out"
     | "token.kicked_out"
     | "token.replaced"
-    | "token.family_revoked";
+    | "token.family_revoked"
+    | "key.jwks_refreshed"
+    | "key.jwks_refresh_failed"
+    | "key.jwks_key_removed"
+    | "key.kid_revoked"
+    | "key.kid_restored"
+    | "key.used";
   occurredAt: number;
   loginId?: string;
   device?: string;

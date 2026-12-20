@@ -1,4 +1,5 @@
 import type {
+  StoreCapabilities,
   StoreEntry,
   StoreScanOptions,
   StoreScanResult,
@@ -22,6 +23,14 @@ export interface RedisClient {
 }
 
 export class RedisStore implements XltTokenStore {
+  readonly capabilities: StoreCapabilities = Object.freeze({
+    atomicConsume: true,
+    ttl: "native",
+    scan: "cursor",
+    batch: true,
+    transaction: true,
+  });
+
   constructor(private readonly redisClient: RedisClient) {}
 
   async get(key: string): Promise<StoreEntry | null> {

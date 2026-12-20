@@ -1,1 +1,1 @@
-export { defineStoreContract } from "./store-contract.js";
+export { assertValidStoreCapabilities, defineStoreContract } from "./store-contract.js";

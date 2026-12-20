@@ -42,10 +42,13 @@ export type {
 } from "./lifecycle/token-state.js";
 
 export type {
+  StoreCapabilities,
   StoreEntry,
+  StoreScanCapability,
   StoreScanOptions,
   StoreScanResult,
   StoreTtl,
+  StoreTtlCapability,
   StoreTtlUpdate,
   XltTokenStore,
 } from "./store/xlt-token-store.interface.js";
@@ -55,7 +58,12 @@ export { MemoryStore } from "./store/memory-store.js";
 export type { TokenStrategy } from "./token/token-strategy.interface.js";
 export { UuidStrategy } from "./token/uuid-strategy.js";
 
-export type { XltAuditEvent, XltAuditEventType } from "./events/xlt-audit-event.js";
+export type {
+  XltAuditEvent,
+  XltAuditEventType,
+  XltAuditOutcome,
+  XltRevokeSource,
+} from "./events/xlt-audit-event.js";
 export type { XltEventSink } from "./events/xlt-event-sink.js";
 export { XLT_EVENT_SINK } from "./events/xlt-event-sink.js";
 
@@ -86,11 +94,7 @@ export { NotSafeException } from "./exceptions/not-safe.exception.js";
 export { XltSession } from "./session/xlt-session.js";
 
 export { StpLogic, type AuthResult } from "./auth/stp-logic.js";
-export type {
-  SessionInfo,
-  SessionPage,
-  SessionQueryOptions,
-} from "./auth/stp-logic.js";
+export type { SessionInfo, SessionPage, SessionQueryOptions } from "./auth/stp-logic.js";
 export { StpPermLogic } from "./auth/stp-perm-logic.js";
 export { StpUtil, setStpLogic, setStpPermLogic } from "./auth/stp-util.js";
 
